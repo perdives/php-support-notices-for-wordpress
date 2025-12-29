@@ -2,49 +2,32 @@
 /**
  * Standalone PHP Version Checker
  *
- * This file can be loaded directly WITHOUT composer autoloader.
- * Include this BEFORE vendor/autoload.php to check PHP version and prevent
- * fatal errors from dependencies that require newer PHP.
+ * Load BEFORE composer autoloader to prevent fatal errors from dependencies.
  *
  * Usage:
- *   require_once __DIR__ . '/vendor/perdives/php-support-notices-for-wordpress/standalone-checker.php';
- *   if ( ! perdives_check_php_version( 'My Plugin', __DIR__ . '/composer.json' ) ) {
- *       return; // Stop loading
+ *   if ( ! perdives_check_php_version( __FILE__, '8.1' ) ) {
+ *       return;
  *   }
- *   require_once __DIR__ . '/vendor/autoload.php';
  *
  * @package Perdives\PhpSupportNotices
  */
 
 if ( ! function_exists( 'perdives_check_php_version' ) ) {
 	/**
-	 * Check PHP version against composer.json requirement.
+	 * Check PHP version requirement.
 	 *
-	 * This is a standalone version that doesn't require the autoloader.
-	 * Use this BEFORE requiring vendor/autoload.php.
-	 *
-	 * @param string $plugin_name        Display name of the plugin.
-	 * @param string $composer_json_path Absolute path to composer.json file.
-	 * @return bool True if PHP version is supported, false otherwise.
+	 * @param string $plugin_file      Main plugin file (__FILE__).
+	 * @param string $required_version Required PHP version (e.g., '7.4', '8.1').
+	 * @return bool True if supported.
 	 */
-	function perdives_check_php_version( $plugin_name, $composer_json_path ) {
-		// Get required PHP version from composer.json.
-		$required_version = perdives_get_required_php_version( $composer_json_path );
-
-		if ( ! $required_version ) {
-			// Can't determine requirement, assume supported.
-			return true;
-		}
-
-		// Check if current PHP version meets requirement.
+	function perdives_check_php_version( $plugin_file, $required_version ) {
 		$is_supported = version_compare( PHP_VERSION, $required_version, '>=' );
 
-		// If not supported, hook admin notice.
 		if ( ! $is_supported ) {
 			add_action(
 				'admin_notices',
-				function () use ( $plugin_name, $required_version ) {
-					perdives_display_php_version_notice( $plugin_name, $required_version );
+				function () use ( $plugin_file, $required_version ) {
+					perdives_display_php_version_notice( $plugin_file, $required_version );
 				}
 			);
 		}
@@ -53,64 +36,32 @@ if ( ! function_exists( 'perdives_check_php_version' ) ) {
 	}
 }
 
-if ( ! function_exists( 'perdives_get_required_php_version' ) ) {
-	/**
-	 * Read required PHP version from composer.json.
-	 *
-	 * @param string $composer_json_path Path to composer.json.
-	 * @return string|null Required PHP version or null.
-	 */
-	function perdives_get_required_php_version( $composer_json_path ) {
-		if ( ! file_exists( $composer_json_path ) ) {
-			return null;
-		}
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		$composer_data = json_decode( file_get_contents( $composer_json_path ), true );
-
-		if ( ! isset( $composer_data['require']['php'] ) ) {
-			return null;
-		}
-
-		$constraint = $composer_data['require']['php'];
-
-		// Parse common constraint formats.
-		// Examples: ">=8.1", "^8.1", "~8.1", "8.1.*".
-		if ( preg_match( '/>=?\s*(\d+\.\d+(?:\.\d+)?)/', $constraint, $matches ) ) {
-			return $matches[1];
-		}
-
-		if ( preg_match( '/[\^~]\s*(\d+\.\d+(?:\.\d+)?)/', $constraint, $matches ) ) {
-			return $matches[1];
-		}
-
-		if ( preg_match( '/(\d+\.\d+)\.?\*?/', $constraint, $matches ) ) {
-			return $matches[1];
-		}
-
-		return null;
-	}
-}
-
 if ( ! function_exists( 'perdives_display_php_version_notice' ) ) {
 	/**
-	 * Display WordPress admin notice for unsupported PHP version.
+	 * Display admin notice for unsupported PHP version.
 	 *
-	 * @param string $plugin_name     Display name of the plugin.
+	 * @param string $plugin_file      Plugin file path.
 	 * @param string $required_version Required PHP version.
 	 */
-	function perdives_display_php_version_notice( $plugin_name, $required_version ) {
-		$message = sprintf(
-			/* translators: 1: Plugin name, 2: Required PHP version, 3: Current PHP version */
-			'<strong>%1$s</strong> requires PHP %2$s or higher. You are running PHP %3$s. Please upgrade your PHP version to use this plugin.',
-			esc_html( $plugin_name ),
-			esc_html( $required_version ),
-			esc_html( PHP_VERSION )
-		);
+	function perdives_display_php_version_notice( $plugin_file, $required_version ) {
+		if ( ! function_exists( 'get_plugin_data' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$plugin_data = get_plugin_data( $plugin_file, false, false );
+		$plugin_name = ! empty( $plugin_data['Name'] ) ? $plugin_data['Name'] : 'This plugin';
 
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
-			wp_kses_post( $message )
+			wp_kses_post(
+				sprintf(
+					/* translators: 1: Plugin name, 2: Required PHP version, 3: Current PHP version */
+					'<strong>%1$s</strong> requires PHP %2$s or higher. You are running PHP %3$s.',
+					esc_html( $plugin_name ),
+					esc_html( $required_version ),
+					esc_html( PHP_VERSION )
+				)
+			)
 		);
 	}
 }
