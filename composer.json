@@ -1,0 +1,27 @@
+{
+    "name": "perdives/php-support-notices-for-wordpress",
+    "description": "Dynamically checks PHP version requirements from composer.json and displays WordPress admin notices for unsupported versions",
+    "type": "library",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Perdives",
+            "homepage": "https://perdives.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "keywords": [
+        "wordpress",
+        "php",
+        "version",
+        "checker",
+        "admin-notice",
+        "composer"
+    ],
+    "support": {
+        "issues": "https://github.com/perdives/php-support-notices-for-wordpress/issues",
+        "source": "https://github.com/perdives/php-support-notices-for-wordpress"
+    }
+}
