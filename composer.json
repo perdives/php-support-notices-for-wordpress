@@ -1,6 +1,6 @@
 {
     "name": "perdives/php-support-notices-for-wordpress",
-    "description": "Dynamically checks PHP version requirements from composer.json and displays WordPress admin notices for unsupported versions",
+    "description": "Lightweight PHP version checker that displays WordPress admin notices for unsupported PHP versions",
     "type": "library",
     "license": "GPL-2.0-or-later",
     "authors": [

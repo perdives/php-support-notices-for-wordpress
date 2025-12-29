@@ -17,7 +17,7 @@ if ( ! function_exists( 'perdives_check_php_version' ) ) {
 	 * Check PHP version requirement.
 	 *
 	 * @param string $plugin_file      Main plugin file (__FILE__).
-	 * @param string $required_version Required PHP version (e.g., '7.4', '8.1').
+	 * @param string $required_version Required PHP version (e.g., '8.1').
 	 * @return bool True if supported.
 	 */
 	function perdives_check_php_version( $plugin_file, $required_version ) {
